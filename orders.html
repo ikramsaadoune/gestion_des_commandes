@@ -92,8 +92,8 @@
                             <thead>
                                 <tr>
                                     <th onclick="sortTable('id')">ID <i class="fas fa-sort"></i></th>
-                                    <th onclick="sortTable('userId')">Client ID <i class="fas fa-sort"></i></th>
-                                    
+                                    <th>Client</th>
+                                    <th>Produits</th>
                                     <th onclick="sortTable('total')">Total <i class="fas fa-sort"></i></th>
                                     <th>Statut</th>
                                     <th>Actions</th>
@@ -124,12 +124,10 @@
                     <form id="orderForm">
                         <input type="hidden" id="orderId">
                         <div class="mb-3">
-                            <label class="form-label">Client ID</label>
-                            <input type="number" class="form-control" id="orderUserId" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Total</label>
-                            <input type="number" class="form-control" id="orderTotal" step="0.01" required>
+                            <label class="form-label">Client</label>
+                            <select class="form-select" id="orderUserId" required>
+                                <option value="">Sélectionnez un client</option>
+                            </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Statut</label>
@@ -141,8 +139,8 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Produits (IDs séparés par virgule)</label>
-                            <input type="text" class="form-control" id="orderProducts" placeholder="1,2,3">
+                            <label class="form-label">Produits</label>
+                            <div id="productsSelection" style="max-height: 200px; overflow-y: auto;"></div>
                         </div>
                     </form>
                 </div>

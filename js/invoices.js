@@ -5,6 +5,8 @@ const itemsPerPage = 10
 let sortColumn = "id"
 let sortDirection = "asc"
 let deleteInvoiceId = null
+let users = []
+let orders = []
 
 function formatCurrency(amount) {
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(amount)
@@ -29,6 +31,30 @@ function showToast(message, type = "success") {
   document.body.appendChild(toast)
   new bootstrap.Toast(toast).show()
   setTimeout(() => document.body.removeChild(toast), 3000)
+}
+
+// Load users from localStorage or API
+function loadUsers() {
+  const stored = localStorage.getItem("users")
+  if (stored) {
+    users = JSON.parse(stored)
+  } else {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then(response => response.json())
+      .then(data => {
+        users = data
+        localStorage.setItem("users", JSON.stringify(users))
+      })
+      .catch(error => console.error("Error loading users:", error))
+  }
+}
+
+// Load orders from localStorage
+function loadOrders() {
+  const stored = localStorage.getItem("orders::local")
+  if (stored) {
+    orders = JSON.parse(stored)
+  }
 }
 
 // Load invoices from localStorage
@@ -71,7 +97,8 @@ function renderTable() {
   const statusFilter = document.getElementById("statusFilter").value
 
   const filtered = invoices.filter(i =>
-    (i.id.toString().includes(searchTerm) || i.clientId.toString().includes(searchTerm)) &&
+    (i.id.toString().includes(searchTerm) ||
+     users.find(u => u.id === i.clientId)?.name.toLowerCase().includes(searchTerm)) &&
     (!statusFilter || i.status === statusFilter)
   )
 
@@ -124,17 +151,31 @@ function renderPagination(totalItems) {
 function changePage(p) { currentPage = p; renderTable() }
 function sortTable(c) { sortColumn === c ? sortDirection = sortDirection === "asc" ? "desc" : "asc" : (sortColumn = c, sortDirection="asc"); renderTable() }
 
+// Populate user select
+function populateUserSelect(selectedId = "") {
+  const select = document.getElementById("invoiceClientId")
+  select.innerHTML = '<option value="">Sélectionnez un client</option>'
+  users.forEach(u => {
+    const option = document.createElement("option")
+    option.value = u.id
+    option.textContent = `${u.name} (${u.email})`
+    if (u.id == selectedId) option.selected = true
+    select.appendChild(option)
+  })
+}
+
 function openCreateModal() {
   document.getElementById("modalTitle").textContent = "Ajouter une facture"
   document.getElementById("invoiceForm").reset()
   document.getElementById("invoiceId").value = ""
+  populateUserSelect()
 }
 function editInvoice(id) {
   const i = invoices.find(x => x.id === id)
   if (!i) return
   document.getElementById("modalTitle").textContent = "Modifier la facture"
   document.getElementById("invoiceId").value = i.id
-  document.getElementById("invoiceClientId").value = i.clientId
+  populateUserSelect(i.clientId)
   document.getElementById("invoiceAmount").value = i.amount
   document.getElementById("invoiceDate").value = i.date
   document.getElementById("invoiceStatus").value = i.status
@@ -146,6 +187,14 @@ function saveInvoice() {
   const amount = Number(document.getElementById("invoiceAmount").value)
   const date = document.getElementById("invoiceDate").value
   const status = document.getElementById("invoiceStatus").value
+
+  // Validate amount: cannot exceed the total of client's orders
+  const clientOrders = orders.filter(o => o.userId === clientId)
+  const maxAmount = clientOrders.reduce((sum, o) => sum + parseFloat(o.total), 0)
+  if (amount > maxAmount) {
+    showToast(`Le montant ne peut pas dépasser ${formatCurrency(maxAmount)} (total des commandes du client)`, "danger")
+    return
+  }
 
   if (id) {
     const idx = invoices.findIndex(x => x.id == id)
@@ -175,6 +224,8 @@ function confirmDelete() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  loadUsers()
+  loadOrders()
   loadInvoices()
   document.getElementById("searchInput")?.addEventListener("input", renderTable)
   document.getElementById("statusFilter")?.addEventListener("change", renderTable)

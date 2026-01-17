@@ -91,7 +91,7 @@
                             <thead>
                                 <tr>
                                     <th onclick="sortTable('id')">ID <i class="fas fa-sort"></i></th>
-                                    <th onclick="sortTable('clientId')">Client ID <i class="fas fa-sort"></i></th>
+                                    <th>Client</th>
                                     <th onclick="sortTable('amount')">Montant <i class="fas fa-sort"></i></th>
                                     <th onclick="sortTable('date')">Date <i class="fas fa-sort"></i></th>
                                     <th>Statut</th>
@@ -123,8 +123,10 @@
                     <form id="invoiceForm">
                         <input type="hidden" id="invoiceId">
                         <div class="mb-3">
-                            <label class="form-label">Client ID</label>
-                            <input type="number" class="form-control" id="invoiceClientId" required>
+                            <label class="form-label">Client</label>
+                            <select class="form-select" id="invoiceClientId" required>
+                                <option value="">Sélectionnez un client</option>
+                            </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Montant</label>

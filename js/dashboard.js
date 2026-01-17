@@ -22,20 +22,38 @@ async function initDashboard(){
 async function loadData(){
   try{
     // Users
-    const usersRes = await fetch("https://jsonplaceholder.typicode.com/users");
-    dashboardData.users = await usersRes.json();
+    const storedUsers = localStorage.getItem("users");
+    if (storedUsers) {
+      dashboardData.users = JSON.parse(storedUsers);
+    } else {
+      const usersRes = await fetch("https://jsonplaceholder.typicode.com/users");
+      dashboardData.users = await usersRes.json();
+      localStorage.setItem("users", JSON.stringify(dashboardData.users));
+    }
 
     // Products
-    let prodRes = await fetch("https://fakestoreapi.com/products");
-    let products = await prodRes.json();
-    products = products.map(p => ({
-      ...p,
-      rating: p.rating || { rate: Math.random()*5, count: Math.floor(Math.random()*50) }
-    }));
-    dashboardData.products = products;
+    const storedProducts = localStorage.getItem("products");
+    if (storedProducts) {
+      dashboardData.products = JSON.parse(storedProducts);
+    } else {
+      let prodRes = await fetch("https://fakestoreapi.com/products");
+      let products = await prodRes.json();
+      products = products.map(p => ({
+        ...p,
+        rating: p.rating || { rate: Math.random()*5, count: Math.floor(Math.random()*50) }
+      }));
+      dashboardData.products = products;
+      localStorage.setItem("products", JSON.stringify(products));
+    }
 
     // Orders
-    dashboardData.orders = generateOrders(50);
+    const storedOrders = localStorage.getItem("orders::local");
+    if (storedOrders) {
+      dashboardData.orders = JSON.parse(storedOrders);
+    } else {
+      dashboardData.orders = generateOrders(50);
+      localStorage.setItem("orders::local", JSON.stringify(dashboardData.orders));
+    }
 
     // Clients
     dashboardData.clients = dashboardData.users;
